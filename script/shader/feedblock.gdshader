@@ -9,6 +9,8 @@ uniform float chroma_offset : hint_range(0.0, 0.02) = 0.003;
 uniform float flicker_strength : hint_range(0.0, 0.25) = 0.06;
 uniform float vignette_strength : hint_range(0.0, 1.0) = 0.35;
 
+instance uniform float flicker_seed = 0.0;
+
 varying vec4 v_color;
 
 float random(vec2 uv) {
@@ -50,7 +52,8 @@ void fragment() {
     float noise = (random(snapped_uv + vec2(TIME * 3.1, TIME * 1.7)) - 0.5) * noise_intensity;
     tex_color.rgb += noise;
 
-    float flicker = 1.0 - flicker_strength + random(vec2(floor(TIME * 24.0), 0.0)) * flicker_strength;
+    float tick = floor(TIME * 24.0);
+    float flicker = 1.0 - flicker_strength + random(vec2(tick, flicker_seed)) * flicker_strength;
     tex_color.rgb *= flicker;
 
     vec2 centered = warped_uv * (1.0 - warped_uv.yx);

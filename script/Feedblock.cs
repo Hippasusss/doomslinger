@@ -7,7 +7,7 @@ public partial class Feedblock : Node2D
     [Export] private Sprite2D colourSprite;
     [Export] private RichTextLabel priceText;
     [Export] private RichTextLabel lengthText;
-    [Export] private RichTextLabel leaningText;
+    [Export] private HSlider politicalSlider;
     [Export] private InterestsDisplay interestsDisplay;
     private BlockData blockData;
     public BlockData BlockData {
@@ -15,16 +15,17 @@ public partial class Feedblock : Node2D
         set
         {
             blockData = value;
-            SetColour(blockData.BlockColor);
+            SetColour(new Color(0.7f, 0.7f, 0.7f));
             priceText.Text = $"${blockData.Price}";
             lengthText.Text = $"{blockData.Length:0}s";
-            leaningText.Text = $"{blockData.PoliticalLeaning:0.0}";
+            politicalSlider.Value = blockData.PoliticalLeaning;
             interestsDisplay.UpdateDisplay(blockData.ContentTypes);
         }
     }
 
     public override void _Ready()
     {
+        colourSprite.SetInstanceShaderParameter("flicker_seed", (float)GD.RandRange(0, 1000));
         Visible = false;
     }
 

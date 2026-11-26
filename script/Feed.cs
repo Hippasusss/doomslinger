@@ -68,7 +68,7 @@ public partial class Feed : CanvasGroup
                     .SetTrans(Tween.TransitionType.Quart).SetEase(Tween.EaseType.Out);
 
             if (active.Count > 1)
-                phase1.TweenProperty(screenLight, "color", active[1].GetColour(), duration)
+                phase1.TweenProperty(screenLight, "color", active[1].BlockData.BlockColor, duration)
                     .SetTrans(Tween.TransitionType.Quart).SetEase(Tween.EaseType.Out);
         }
 

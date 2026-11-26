@@ -265,17 +265,17 @@ LabelText = "Age "
 
 [node name="PoliticalLeaning" type="Control" parent="BidDataDisplay/BidData" unique_id=1528402535]
 anchors_preset = 0
-offset_left = 61.0
-offset_top = 2.0
-offset_right = 144.0
+offset_left = 72.0
+offset_top = 1.0
+offset_right = 153.0
 offset_bottom = 23.0
 
 [node name="HSlider" type="HSlider" parent="BidDataDisplay/BidData/PoliticalLeaning" unique_id=110816537]
 layout_mode = 0
-offset_left = 13.0
-offset_top = 10.0
-offset_right = 89.0
-offset_bottom = 26.0
+offset_left = 2.0
+offset_top = 11.0
+offset_right = 78.0
+offset_bottom = 27.0
 scale = Vector2(1, 0.35)
 theme = ExtResource("5_4k8pu")
 theme_type_variation = &"pl"
@@ -288,9 +288,9 @@ ticks_position = 1
 
 [node name="RichTextLabel" type="RichTextLabel" parent="BidDataDisplay/BidData/PoliticalLeaning" unique_id=1068334866]
 layout_mode = 0
-offset_left = 13.0
+offset_left = 2.0
 offset_top = 2.0
-offset_right = 90.0
+offset_right = 65.0
 offset_bottom = 9.0
 text = "Political Leaning"
 

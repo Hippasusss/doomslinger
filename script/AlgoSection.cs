@@ -18,6 +18,8 @@ public partial class AlgoSection : Panel, ISection
     private readonly Dictionary<MatrixCell, Human> CellOwners = [];
     private readonly Dictionary<Human, List<MatrixCell>> HumanSelections = [];
 
+    private static readonly Color BidRevealColor = new(0.85f, 0.85f, 0.85f);
+
     private Human currentHuman;
 
     public override void _Ready()
@@ -47,28 +49,32 @@ public partial class AlgoSection : Panel, ISection
 
     private void GenerateBatchOfBids()
     {
-        var cascade = CreateTween();
-        int numberOfBids = GD.RandRange(1,10);
-        Bid[] queuedBids = new Bid[numberOfBids];
-
-        for(int i = 0; i < numberOfBids; i++)
+        List<MatrixCell> freeCells = [];
+        for (int i = 0; i < bidMatrix.Count; i++)
         {
-            queuedBids[i] = new(gameData.GetRandomCompany(), gameData.ContentTypes);
+            MatrixCell cell = bidMatrix.GetCell(i);
+            if (cell != null && !ActiveBids.ContainsKey(cell)) freeCells.Add(cell);
         }
 
-        for (int i = 0; i < queuedBids.Length; i++)
+        if (freeCells.Count == 0) return;
+
+        var cascade = CreateTween();
+        int numberOfBids = Mathf.Min(GD.RandRange(1, 10), freeCells.Count);
+
+        for (int i = 0; i < numberOfBids; i++)
         {
-            Bid bid = queuedBids[i];
-            MatrixCell cell;
-            do { cell = bidMatrix.GetRandomCell(); } while (ActiveBids.ContainsKey(cell));
+            int pick = GD.RandRange(i, freeCells.Count - 1);
+            (freeCells[i], freeCells[pick]) = (freeCells[pick], freeCells[i]);
+
+            MatrixCell cell = freeCells[i];
+            Bid bid = new(gameData.GetRandomCompany(), gameData.ContentTypes);
             ActiveBids.Add(cell, bid);
             cell.Text.Text = $"${bid.BlockData.Price}";
-            Color c = bid.BlockData.BlockColor;
+            Color c = BidRevealColor;
             var capturedCell = cell;
             cascade.TweenInterval(0.07f);
             cascade.TweenCallback(Callable.From(() => capturedCell.Color = c));
         }
-
     }
 
     public Bid TryConsumeFirstBid(Human human)
@@ -77,7 +83,12 @@ public partial class AlgoSection : Panel, ISection
             return null;
 
         MatrixCell cell = list[0];
-        Bid bid = ActiveBids[cell];
+        if (!ActiveBids.TryGetValue(cell, out Bid bid))
+        {
+            RemoveSelection(human, cell);
+            CellOwners.Remove(cell);
+            return null;
+        }
 
         RemoveSelection(human, cell);
         CellOwners.Remove(cell);

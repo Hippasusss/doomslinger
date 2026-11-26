@@ -6,6 +6,7 @@
 bg_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dngb4"]
+bg_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ik3d2"]
 bg_color = Color(1, 1, 1, 1)
@@ -94,6 +95,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
 text = "--"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -23,6 +23,7 @@ public partial class MatrixCell : Panel
         resetData.text = Text.Text;
     }
     private Tween colorTween;
+    private Tween expiryTween;
     public Color Color
     {
         get => button.SelfModulate;
@@ -64,9 +65,21 @@ public partial class MatrixCell : Panel
         }
     }
 
+    public void PulseExpiry()
+    {
+        expiryTween?.Kill();
+        Modulate = new Color(Modulate, 0f);
+
+        expiryTween = CreateTween();
+        expiryTween.TweenInterval(0.3f);
+        expiryTween.TweenCallback(Callable.From(() => Modulate = new Color(Modulate, 1f)));
+    }
+
     public void Reset()
     {
         colorTween?.Kill();
+        expiryTween?.Kill();
+        Modulate = new Color(Modulate, 1f);
         Color = resetData.color;
         text.Text = resetData.text;
         HideSelectionNumber(true);

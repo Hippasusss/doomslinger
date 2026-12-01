@@ -33,12 +33,14 @@ public partial class AlgoSection : Panel, ISection
     }
 
     private readonly DeltaTimer BidGenTimer = new (8);
+    private readonly DeltaTimer expiryFlashTimer = new (1);
     public override void _Process(double delta)
     {
         if(BidGenTimer.Delta(delta))
         {
             GenerateBatchOfBids();
         }
+        UpdateBidExpiries(delta);
     }
     
     public void DisplayHuman(Human human)
@@ -75,6 +77,55 @@ public partial class AlgoSection : Panel, ISection
             cascade.TweenInterval(0.07f);
             cascade.TweenCallback(Callable.From(() => capturedCell.Color = c));
         }
+    }
+
+    private void UpdateBidExpiries(double delta)
+    {
+        bool flashTick = expiryFlashTimer.Delta(delta);
+        List<MatrixCell> expired = null;
+
+        foreach (var (cell, bid) in ActiveBids)
+        {
+            if (CellOwners.ContainsKey(cell))
+            {
+                // Selected bids are safe: freeze their timer until deselected.
+                bid.PauseExpiry();
+                continue;
+            }
+
+            bid.ResumeExpiry();
+
+            if (bid.TickExpiry(delta))
+            {
+                (expired ??= []).Add(cell);
+            }
+            else if (flashTick && bid.IsExpiring)
+            {
+                cell.PulseExpiry();
+            }
+        }
+
+        if (expired == null) return;
+
+        foreach (MatrixCell cell in expired)
+        {
+            ExpireBid(cell);
+        }
+
+        UpdateAllCellDisplays();
+    }
+
+    private void ExpireBid(MatrixCell cell)
+    {
+        ActiveBids.Remove(cell);
+
+        if (CellOwners.TryGetValue(cell, out Human owner))
+        {
+            RemoveSelection(owner, cell);
+            CellOwners.Remove(cell);
+        }
+
+        cell.Reset();
     }
 
     public Bid TryConsumeFirstBid(Human human)
